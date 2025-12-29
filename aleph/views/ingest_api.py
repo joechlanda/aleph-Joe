@@ -10,7 +10,7 @@ from servicelayer.archive.util import ensure_path
 
 from aleph.core import db, archive
 from aleph.model import Document, Entity, Events
-from aleph.queues import ingest_entity
+from aleph.queues import index_entity
 from aleph.index.entities import index_proxy
 from aleph.logic.documents import ingest_flush
 from aleph.logic.notifications import publish, channel_tag
@@ -144,7 +144,9 @@ def ingest_upload(collection_id):
         if proxy.schema.is_a(Document.SCHEMA_FOLDER) and sync and index:
             index_proxy(collection, proxy, sync=sync)
         ingest_flush(collection, entity_id=proxy.id)
-        ingest_entity(collection, proxy, job_id=job_id, index=index)
+        # Skip ingest-file container since all processing (OCR, NER, etc.) is handled by AWS
+        # Queue directly to index stage
+        index_entity(collection, proxy, job_id=job_id)
         _notify(collection, proxy.id)
         return jsonify({"status": "ok", "id": proxy.id}, status=201)
     finally:

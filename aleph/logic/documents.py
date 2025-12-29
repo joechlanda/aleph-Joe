@@ -4,7 +4,7 @@ import logging
 from aleph.core import db, archive
 from aleph.settings import SETTINGS
 from aleph.model import Document
-from aleph.queues import ingest_entity
+from aleph.queues import index_entity
 from aleph.logic.aggregator import get_aggregator, MODEL_ORIGIN
 from aleph.util import random_id
 
@@ -50,7 +50,8 @@ def crawl_directory(collection, path, parent=None, job_id=None):
             job_id = job_id or random_id()
             proxy = document.to_proxy()
             ingest_flush(collection, entity_id=proxy.id)
-            ingest_entity(collection, proxy, job_id=job_id)
+            # Skip ingest-file container since all processing is handled by AWS
+            index_entity(collection, proxy, job_id=job_id)
             log.info("Crawl [%s]: %s -> %s", collection.id, path, document.id)
 
         if path.is_dir():

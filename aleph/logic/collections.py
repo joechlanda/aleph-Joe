@@ -4,7 +4,7 @@ from collections import defaultdict
 
 from aleph.core import db, cache
 from aleph.authz import Authz
-from aleph.queues import cancel_queue, ingest_entity, get_status
+from aleph.queues import cancel_queue, index_entity, get_status
 from aleph.model import Collection, Entity, Document, Mapping
 from aleph.model import Permission, Events, EntitySet
 from aleph.index import collections as index
@@ -162,7 +162,8 @@ def reingest_collection(
         ingest_flush(collection, include_ingest=include_ingest)
     for document in Document.by_collection(collection.id):
         proxy = document.to_proxy(ns=collection.ns)
-        ingest_entity(collection, proxy, job_id=job_id, index=index)
+        # Skip ingest-file container since all processing is handled by AWS
+        index_entity(collection, proxy, job_id=job_id)
 
 
 def reindex_collection(collection, skip_errors=True, sync=False, flush=False):

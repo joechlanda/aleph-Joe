@@ -93,3 +93,17 @@ def pipeline_entity(collection, proxy, job_id=None):
     payload = {"entity_ids": [proxy.id]}
 
     queue_task(collection, operation, job_id, context, **payload)
+
+
+def index_entity(collection, proxy, job_id=None):
+    """Send an entity directly to indexing, skipping ingest and analyze stages.
+
+    Use this when document processing (OCR, NER, etc.) is handled externally
+    and the entity just needs to be indexed in Elasticsearch.
+    """
+    log.debug("Index entity [%s]: %s", proxy.id, proxy.caption)
+    pipeline = [SETTINGS.STAGE_INDEX]
+    context = get_context(collection, pipeline)
+    payload = {"entity_ids": [proxy.id]}
+
+    queue_task(collection, SETTINGS.STAGE_INDEX, job_id, context, **payload)
